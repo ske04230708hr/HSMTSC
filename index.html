@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HSC Strategic">
+<meta name="theme-color" content="#121212">
+<link rel="apple-touch-icon" href="icon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HISAMOTO SC">
+<meta name="theme-color" content="#121212">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HSC-App">
+<link rel="apple-touch-icon" href="https://via.placeholder.com/192/FFD700/000000?text=HSC">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#121212">
+
+<style>
+    /* 画面のバウンス（引っ張り）を防止 */
+    html, body {
+        position: fixed;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    .content-section {
+        height: calc(100vh - 50px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
+    }
+</style>  
+ <title>HISAMOTO SC - Strategic Board</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --panel-bg: #1e1e1e;
+            --accent-pink: #e91e63;
+            --accent-blue: #007bff;
+            --accent-green: #388e3c;
+            --text-main: #ffffff;
+            --color-home: #007bff;
+            --color-away: #dc3545;
+            --max-width-ui: 600px;
+        }
+
+        body { 
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif; 
+            text-align: center; background: var(--bg-dark); color: var(--text-main);
+            touch-action: manipulation; overflow-x: hidden;
+            width: 100%;
+        }
+
+        .tab-menu { 
+            display: flex; 
+            background: #222; 
+            border-bottom: 1px solid #333; 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            justify-content: center;
+        }
+        .tab-btn { 
+            flex: 1; 
+            max-width: 150px; 
+            padding: 15px 5px; 
+            border: none; 
+            background: none; 
+            color: #888; 
+            font-weight: bold; 
+            font-size: 14px; 
+            cursor: pointer; 
+        }
+        .tab-btn.active { color: var(--text-main); border-bottom: 3px solid var(--accent-pink); background: rgba(233,30,99,0.1); }
+
+        .content-section { display: none; padding: 10px; animation: fadeIn 0.3s; }
+        .content-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        #capture-area { 
+            background: var(--panel-bg); 
+            padding: 15px; 
+            border-radius: 20px; 
+            border: 1px solid #333; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            max-width: var(--max-width-ui); 
+            margin: 0 auto;
+        }
+
+        .match-title-container { margin-bottom: 10px; }
+        .match-title-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #444;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            width: 90%;
+            padding: 5px;
+        }
+        .match-title-input::placeholder { color: #888; }
+        
+        .phase-panel { display: flex; justify-content: center; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
+        .btn-phase { background: #444; color: #ffffff; border: none; padding: 8px; border-radius: 5px; font-size: 11px; flex: 1; min-width: 50px; cursor: pointer; font-weight: bold; }
+        .btn-phase.active { background: var(--accent-pink); color: #ffffff; }
+
+        .timer-display { 
+            font-size: clamp(40px, 15vw, 80px);
+            color: #00ff41; 
+            font-family: 'Courier New', monospace; 
+            font-weight: bold; 
+            margin: 10px 0; 
+        }
+
+        .score-container { display: flex; justify-content: space-around; gap: 8px; margin-top: 15px; align-items: flex-start; }
+        .team-box { flex: 1; padding: 8px; border-radius: 15px; background: rgba(255,255,255,0.03); min-height: 180px; border-top: 4px solid #ccc; position: relative; }
+        
+        #box-home { border-top-color: var(--color-home); }
+        #box-away { border-top-color: var(--color-away); }
+
+        .score-control { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; }
+        .score { font-size: clamp(30px, 12vw, 70px); font-weight: bold; min-width: 1.2em; }
+        
+        .btn-score { width: 36px; height: 36px; border-radius: 50%; border: none; font-weight: bold; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .btn-minus { background: #444; color: white; }
+        .btn-plus-home { background: var(--color-home); color: white; }
+        .btn-plus-away { background: var(--color-away); color: white; }
+
+        .team-input { background: transparent; border: none; border-bottom: 1px solid #555; color: white; font-size: 16px; text-align: center; width: 85%; padding: 5px 0; cursor: pointer; }
+        
+        .swap-control { display: flex; align-items: center; justify-content: center; padding-top: 10px; }
+        .btn-swap { background: #333; color: #aaa; border: 1px solid #444; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: 0.2s; }
+        .btn-swap:active { background: var(--accent-pink); color: white; }
+
+        .color-selector { 
+            display: none; flex-wrap: wrap; gap: 6px; justify-content: center; 
+            margin: 10px 0; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 10px;
+            animation: fadeIn 0.2s;
+        }
+        .color-selector.show { display: flex; }
+        .color-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255,255,255,0.3); }
+
+        .btn-std { padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .btn-gray { background: #444; color: #ffffff; }
+        .btn-blue { background: var(--accent-blue); color: white; }
+        .btn-red { background: #dc3545; color: white; }
+
+        #pitch-container { 
+            width: 95vw; 
+            max-width: 400px; 
+            aspect-ratio: 350 / 480; 
+            margin: 0 auto; 
+            position: relative; 
+        }
+        #pitch { width: 100%; height: 100%; background: var(--accent-green); border: 3px solid #fff; border-radius: 5px; position: relative; overflow: hidden; background-image: repeating-linear-gradient(to bottom, transparent, transparent 8%, rgba(0,0,0,0.05) 8%, rgba(0,0,0,0.05) 16%); }
+        .line-common { position: absolute; border: 2px solid rgba(255,255,255,0.6); pointer-events: none; }
+        .half-line { width: 100%; top: 50%; }
+        .center-circle { width: 22%; aspect-ratio: 1/1; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .penalty-area { width: 45%; height: 12.5%; left: 50%; transform: translateX(-50%); border-top: none; }
+        
+        .player { width: 14%; position: absolute; z-index: 10; cursor: move; display: flex; flex-direction: column; align-items: center; }
+        
+        /* 背番号サイズを大きく変更 */
+        .jersey { 
+            width: 100%; 
+            aspect-ratio: 1/1; 
+            clip-path: polygon(25% 0%, 75% 0%, 100% 20%, 85% 35%, 85% 100%, 15% 100%, 15% 35%, 0% 20%); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold; 
+            font-size: clamp(16px, 5vw, 24px); /* サイズアップ */
+            transition: 0.3s; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3); 
+        }
+        
+        .player-name { 
+            font-size: clamp(11px, 2.5vw, 14px);
+            font-weight: bold;
+            background: rgba(0,0,0,0.7); 
+            padding: 2px 5px;
+            border-radius: 3px; 
+            margin-top: 3px; 
+            white-space: nowrap; 
+            color: white; 
+            min-height: 1.2em; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .uniform-yellow-black .jersey:not(.gk-jersey) { background: repeating-linear-gradient(90deg, #ffd700, #ffd700 20%, #000 20%, #000 40%); color: #fff; text-shadow: 1px 1px 0 #000; }
+        .uniform-yellow-black .gk-jersey { background: #ff5722 !important; color: white !important; border: 2px solid #000 !important; box-sizing: border-box; }
+        .uniform-white-black .jersey:not(.gk-jersey) { background: repeating-linear-gradient(90deg, #fff, #fff 20%, #000 20%, #000 40%); color: #ffd700; text-shadow: 1px 1px 1px #000; }
+        .uniform-white-black .gk-jersey { background: #00d2ff !important; color: #fff !important; }
+        .uniform-blue .jersey:not(.gk-jersey) { background: #0056b3; color: #fff; border: 2px solid #fff; box-sizing: border-box; }
+        .uniform-blue .gk-jersey { background: #d3d3d3 !important; color: #000 !important; border: 2px solid #000 !important; box-sizing: border-box; }
+
+        /* 保存用表示（中央配置）の設定修正 */
+        .screenshot-mode .ui-hide { display: none !important; }
+        .screenshot-mode .match-title-input { border-bottom: none; }
+        .screenshot-mode .content-section.active {
+            display: flex !important; 
+            align-items: center;
+            justify-content: center;
+            height: 100vh !important;
+            padding: 0;
+            overflow: hidden;
+        }
+        .screenshot-mode .content-section:not(.active) {
+            display: none !important;
+        }
+
+        .member-table-container {
+            width: 100%;
+            max-width: var(--max-width-ui);
+            margin: 0 auto;
+            max-height: 60vh;
+            overflow: auto; 
+            border-radius: 10px;
+            background: var(--panel-bg);
+            border: 1px solid #333;
+        }
+        .member-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .member-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #222;
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+            padding: 12px 5px;
+            border-bottom: 2px solid #444;
+        }
+        .member-table td { padding: 10px 5px; border-bottom: 1px solid #333; vertical-align: middle; min-width: 45px; }
+        .member-input { background: #2a2a2a; border: 1px solid #444; color: white; padding: 8px; border-radius: 4px; width: 90%; text-align: center; font-size: 14px; }
+        .status-btn { width: 100%; padding: 8px 0; border: none; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; background: #444; color: #aaa; }
+        .status-btn.active { background: var(--accent-pink); color: white; }
+    </style>
+</head>
+<body class="uniform-yellow-black" ondblclick="exitCapture()">
+
+<nav class="tab-menu ui-hide" id="main-nav">
+    <button class="tab-btn active" id="tab-btn-score" onclick="showTab('score-tab', this)">SCORE / TIMER</button>
+    <button class="tab-btn" onclick="showTab('formation-tab', this)">FORMATION</button>
+    <button class="tab-btn" id="tab-btn-member" onclick="showTab('member-tab', this)">MEMBER</button>
+</nav>
+
+<section id="score-tab" class="content-section active">
+    <div id="capture-area">
+        <div class="match-title-container">
+            <input type="text" id="match-title" class="match-title-input" placeholder="試合名を入力 (例: 斎藤旗 1回戦)">
+        </div>
+        <div class="phase-panel ui-hide">
+            <button class="btn-phase active" onclick="setPhase('前半', this, 15)">前半</button>
+            <button class="btn-phase" style="background:#666;" onclick="setPhase('ハーフタイム', this, 5)">HT</button>
+            <button class="btn-phase" onclick="setPhase('後半', this, 15)">後半</button>
+            <button class="btn-phase" onclick="setPhase('延長', this, 5)">延長</button>
+            <button class="btn-phase" onclick="setPhase('', this, 15)">ナシ</button>
+        </div>
+        <div id="current-phase-display" style="color:var(--accent-pink); font-weight:bold; font-size:14px; margin-bottom:5px;">前半</div>
+        <div class="timer-display" id="timer-display">15:00</div>
+        <div class="ui-hide" style="margin-bottom:15px; display:flex; gap:10px; justify-content: center;">
+            <button class="btn-std btn-gray" style="width:44px; height:44px;" onclick="adjustTime(-60)">−</button>
+            <button class="btn-std btn-blue" id="btn-start" style="height:44px; padding:0 20px;" onclick="toggleTimer()">START</button>
+            <button class="btn-std btn-gray" style="width:44px; height:44px;" onclick="adjustTime(60)">＋</button>
+        </div>
+        <div class="score-container">
+            <div class="team-box" id="box-home">
+                <input type="text" id="input-home" class="team-input" value="HOME" onclick="togglePalette('home')">
+                <div class="ui-hide color-selector" id="colors-home"></div>
+                <div class="score-control">
+                    <button class="btn-score btn-minus ui-hide" onclick="changeScore('home', -1)">−</button>
+                    <div class="score" id="score-home">0</div>
+                    <button class="btn-score btn-plus-home ui-hide" onclick="changeScore('home', 1)">＋</button>
+                </div>
+                <div id="list-home" style="font-size:11px; text-align:left; margin-top:10px; color:#aaa;"></div>
+            </div>
+            <div class="swap-control ui-hide">
+                <button class="btn-swap" onclick="swapTeams()" title="左右入れ替え">⇄</button>
+            </div>
+            <div class="team-box" id="box-away">
+                <input type="text" id="input-away" class="team-input" value="AWAY" onclick="togglePalette('away')">
+                <div class="ui-hide color-selector" id="colors-away"></div>
+                <div class="score-control">
+                    <button class="btn-score btn-minus ui-hide" onclick="changeScore('away', -1)">−</button>
+                    <div class="score" id="score-away">0</div>
+                    <button class="btn-score btn-plus-away ui-hide" onclick="changeScore('away', 1)">＋</button>
+                </div>
+                <div id="list-away" style="font-size:11px; text-align:left; margin-top:10px; color:#aaa;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="ui-hide" style="margin-top:15px; max-width:500px; margin: 15px auto; display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; gap: 8px;">
+            <button class="btn-std btn-red" style="flex: 1;" onclick="resetScoresOnly()">⚽ スコアリセット</button>
+            <button class="btn-std btn-gray" style="flex: 1; background: #555; color: #fff;" onclick="resetTimerOnly()">⏱ タイマーリセット</button>
+        </div>
+        <button class="btn-std btn-gray" style="width:100%;" onclick="enterCapture()">📸 保存用表示（ボタン非表示）</button>
+    </div>
+</section>
+
+<section id="formation-tab" class="content-section">
+    <div id="formation-wrapper">
+        <div class="ui-hide" style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:5px; justify-content:center;">
+            <button class="btn-std btn-gray" onclick="setFormation('2-1-3-1')">2-1-3-1</button>
+            <button class="btn-std btn-gray" onclick="setFormation('3-3-1')">3-3-1</button>
+            <button class="btn-std btn-gray" onclick="setFormation('2-4-1')">2-4-1</button>
+            <button class="btn-std btn-gray" id="uni-btn-yb" style="background:#ffd700; color:#000; border: 2px solid #fff;" onclick="setUniformStyle('yellow-black')">黄×黒</button>
+            <button class="btn-std btn-gray" id="uni-btn-blue" style="background:#0056b3; color:#fff;" onclick="setUniformStyle('blue')">青</button>
+            <button class="btn-std btn-gray" id="uni-btn-wb" style="background:#fff; color:#000;" onclick="setUniformStyle('white-black')">白×黒</button>
+        </div>
+        <div id="pitch-container">
+            <div id="pitch">
+                <div class="line-common half-line"></div>
+                <div class="line-common center-circle"></div>
+                <div class="line-common penalty-area" style="top:0;"></div>
+                <div class="line-common penalty-area" style="bottom:0; transform: rotate(180deg) translateX(50%);"></div>
+                <div class="player gk" id="p1" style="left:43%; top:85%;"><div class="jersey gk-jersey">1</div><div class="player-name">GK</div></div>
+                <div class="player" id="p2" style="left:20%; top:68%;"><div class="jersey">2</div><div class="player-name">DF</div></div>
+                <div class="player" id="p3" style="left:66%; top:68%;"><div class="jersey">3</div><div class="player-name">DF</div></div>
+                <div class="player" id="p4" style="left:43%; top:52%;"><div class="jersey">4</div><div class="player-name">DMF</div></div>
+                <div class="player" id="p5" style="left:10%; top:32%;"><div class="jersey">5</div><div class="player-name">LMF</div></div>
+                <div class="player" id="p6" style="left:43%; top:32%;"><div class="jersey">6</div><div class="player-name">CMF</div></div>
+                <div class="player" id="p7" style="left:76%; top:32%;"><div class="jersey">7</div><div class="player-name">RMF</div></div>
+                <div class="player" id="p8" style="left:43%; top:8%;"><div class="jersey">8</div><div class="player-name">FW</div></div>
+            </div>
+        </div>
+        <div class="ui-hide" style="margin-top:15px; max-width:350px; margin-left:auto; margin-right:auto;">
+            <button class="btn-std btn-gray" style="width:100%;" onclick="enterCapture()">📸 保存用表示（ボタン非表示）</button>
+        </div>
+    </div>
+</section>
+
+<section id="member-tab" class="content-section">
+    <h3 style="margin: 0 0 10px 0; font-size: 16px; color: var(--accent-pink);">MEMBER LIST (30)</h3>
+    <div class="member-table-container">
+        <table class="member-table">
+            <thead>
+                <tr>
+                    <th width="8%">No.</th>
+                    <th>選手名</th>
+                    <th width="14%" style="color:#ffd700">黄黒</th>
+                    <th width="14%" style="color:#007bff">青</th>
+                    <th width="14%" style="color:#fff">白黒</th>
+                    <th width="18%">出場</th>
+                </tr>
+            </thead>
+            <tbody id="member-list-body"></tbody>
+        </table>
+    </div>
+    <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px; max-width: 500px; margin-left: auto; margin-right: auto;" class="ui-hide">
+        <div style="display: flex; gap: 8px;">
+            <button class="btn-blue btn-std" style="flex: 2;" onclick="saveMembers()">メンバー情報を保存</button>
+            <button class="btn-gray btn-std" style="flex: 1;" onclick="undoMembers()">戻す</button>
+        </div>
+        <button class="btn-gray btn-std" style="width: 100%; background: #555;" onclick="clearMemberNamesOnly()">名前を一括消去</button>
+        <div style="display: flex; gap: 5px;">
+            <button class="btn-gray btn-std" style="flex: 1; background: #444; color: #ffd700; font-size: 11px;" onclick="clearMemberNoSpecific('y')">黄黒No.消去</button>
+            <button class="btn-gray btn-std" style="flex: 1; background: #444; color: #007bff; font-size: 11px;" onclick="clearMemberNoSpecific('b')">青No.消去</button>
+            <button class="btn-gray btn-std" style="flex: 1; background: #444; color: #fff; font-size: 11px;" onclick="clearMemberNoSpecific('w')">白黒No.消去</button>
+        </div>
+        <button class="btn-red btn-std" style="width: 100%;" onclick="resetMembers()">全データリセット</button>
+    </div>
+</section>
+
+<script>
+    function showTab(tabId, btn) {
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function enterCapture() { document.body.classList.add('screenshot-mode'); }
+    function exitCapture() { if (document.body.classList.contains('screenshot-mode')) document.body.classList.remove('screenshot-mode'); }
+
+    function swapTeams() {
+        const inputHome = document.getElementById('input-home');
+        const inputAway = document.getElementById('input-away');
+        const tempName = inputHome.value;
+        inputHome.value = inputAway.value;
+        inputAway.value = tempName;
+
+        const tempScore = scores.home;
+        scores.home = scores.away;
+        scores.away = tempScore;
+        document.getElementById('score-home').innerText = scores.home;
+        document.getElementById('score-away').innerText = scores.away;
+
+        const listHome = document.getElementById('list-home');
+        const listAway = document.getElementById('list-away');
+        const tempHTML = listHome.innerHTML;
+        listHome.innerHTML = listAway.innerHTML.replace(/goal-away-/g, 'goal-home-');
+        listAway.innerHTML = tempHTML.replace(/goal-home-/g, 'goal-away-');
+
+        const rootStyle = getComputedStyle(document.documentElement);
+        const colorHome = rootStyle.getPropertyValue('--color-home');
+        const colorAway = rootStyle.getPropertyValue('--color-away');
+        document.documentElement.style.setProperty('--color-home', colorAway);
+        document.documentElement.style.setProperty('--color-away', colorHome);
+    }
+
+    let currentPhaseMinutes = 15;
+    let timeLeft = 15 * 60;
+    let timerInterval = null;
+    let scores = {home: 0, away: 0};
+
+    function updateDisplay() {
+        const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+        const s = String(timeLeft % 60).padStart(2, '0');
+        document.getElementById('timer-display').innerText = `${m}:${s}`;
+    }
+
+    function notifyTimeUp() {
+        if ('vibrate' in navigator) {
+            navigator.vibrate([500, 200, 500, 200, 500]);
+        }
+    }
+
+    function toggleTimer() {
+        const btn = document.getElementById('btn-start');
+        if (timerInterval) { 
+            clearInterval(timerInterval); 
+            timerInterval = null; 
+            btn.innerText = 'START'; 
+        }
+        else {
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) { 
+                    timeLeft--; 
+                    updateDisplay(); 
+                    if (timeLeft === 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        btn.innerText = 'START';
+                        notifyTimeUp();
+                        alert("タイムアップ！");
+                    }
+                }
+            }, 1000);
+            btn.innerText = 'STOP';
+        }
+    }
+
+    function adjustTime(sec) { timeLeft = Math.max(0, timeLeft + sec); updateDisplay(); }
+
+    function changeScore(team, val) {
+        if (val > 0) {
+            let name = "";
+            if (team === 'home') {
+                const activeMembers = memberData.filter(m => m.active);
+                if (activeMembers.length > 0) {
+                    let options = activeMembers.map((m, index) => {
+                        const no = getJerseyNo(m, currentUniform);
+                        return `${index + 1}: [No.${no}] ${m.name}`;
+                    }).join('\n');
+                    let choice = prompt(`得点者を選択（番号を入力）:\n\n${options}\n0: 直接入力 / その他`, "");
+                    if (choice === null) return; 
+                    let idx = parseInt(choice) - 1;
+                    if (choice === "0") { name = prompt("名前を記入してください", ""); }
+                    else if (activeMembers[idx]) { name = activeMembers[idx].name; }
+                    else { name = prompt("名前を記入してください", ""); }
+                } else { name = prompt("得点者の名前", ""); }
+            } else { name = prompt("得点者の名前", ""); }
+            if (name === null) return;
+            scores[team]++;
+            const list = document.getElementById(`list-${team}`);
+            list.innerHTML += `<div id="goal-${team}-${scores[team]}">${name || '---'}</div>`;
+        } else {
+            if (scores[team] <= 0) return;
+            const lastGoal = document.getElementById(`goal-${team}-${scores[team]}`);
+            if (lastGoal) lastGoal.remove();
+            scores[team]--;
+        }
+        document.getElementById(`score-${team}`).innerText = scores[team];
+    }
+
+    function resetScoresOnly() {
+        if (confirm('スコアと得点者リストをリセットしますか？')) {
+            scores.home = 0; scores.away = 0;
+            document.getElementById('score-home').innerText = '0';
+            document.getElementById('score-away').innerText = '0';
+            document.getElementById('list-home').innerHTML = '';
+            document.getElementById('list-away').innerHTML = '';
+        }
+    }
+
+    function resetTimerOnly() {
+        if (confirm('タイマーを現在のフェーズの時間にリセットしますか？')) {
+            if (timerInterval) toggleTimer();
+            timeLeft = currentPhaseMinutes * 60;
+            updateDisplay();
+        }
+    }
+
+    function setPhase(phase, btn, minutes) {
+        document.getElementById('current-phase-display').innerText = phase;
+        document.querySelectorAll('.btn-phase').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (minutes) {
+            currentPhaseMinutes = minutes;
+            if (timerInterval) toggleTimer();
+            timeLeft = minutes * 60;
+            updateDisplay();
+        }
+    }
+
+    const palette = ['#007bff', '#dc3545', '#28a745', '#ffc107', '#ffffff', '#fd7e14', '#6610f2', '#e83e8c', '#20c997', '#17a2b8', '#6c757d'];
+    function initColorSelector() {
+        ['home', 'away'].forEach(team => {
+            const container = document.getElementById(`colors-${team}`);
+            palette.forEach(color => {
+                const dot = document.createElement('div');
+                dot.className = 'color-dot';
+                dot.style.backgroundColor = color;
+                dot.onclick = (e) => {
+                    e.stopPropagation();
+                    document.documentElement.style.setProperty(`--color-${team}`, color);
+                    container.classList.remove('show');
+                };
+                container.appendChild(dot);
+            });
+        });
+    }
+
+    function togglePalette(team) {
+        const other = team === 'home' ? 'away' : 'home';
+        document.getElementById(`colors-${other}`).classList.remove('show');
+        document.getElementById(`colors-${team}`).classList.toggle('show');
+    }
+
+    const memberListBody = document.getElementById('member-list-body');
+    let memberData = [];
+    let lastSavedData = null;
+    let currentUniform = 'yellow-black';
+
+    function initMemberTable() {
+        memberListBody.innerHTML = '';
+        for (let i = 1; i <= 30; i++) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><span style="font-size:11px; color:#888;">${i}</span></td>
+                <td style="display:flex; align-items:center; gap:4px;">
+                    <input type="text" class="member-input m-name" placeholder="名前">
+                </td>
+                <td><input type="number" class="member-input m-no-y" placeholder="-"></td>
+                <td><input type="number" class="member-input m-no-b" placeholder="-"></td>
+                <td><input type="number" class="member-input m-no-w" placeholder="-"></td>
+                <td><button class="status-btn" onclick="toggleStatus(this)">控え</button></td>
+            `;
+            memberListBody.appendChild(row);
+        }
+    }
+
+    function toggleStatus(btn) {
+        btn.classList.toggle('active');
+        btn.innerText = btn.classList.contains('active') ? '出場' : '控え';
+        updateMemberDataFromTable();
+    }
+
+    function updateMemberDataFromTable() {
+        memberData = [];
+        const rows = document.querySelectorAll('#member-list-body tr');
+        rows.forEach((row, i) => {
+            const name = row.querySelector('.m-name').value;
+            const noY = row.querySelector('.m-no-y').value;
+            const noB = row.querySelector('.m-no-b').value;
+            const noW = row.querySelector('.m-no-w').value;
+            const active = row.querySelector('.status-btn').classList.contains('active');
+            memberData.push({ name, noY, noB, noW, active });
+        });
+    }
+
+    function saveMembers() {
+        const prev = localStorage.getItem('hsc-member-v5');
+        if (prev) lastSavedData = JSON.parse(prev);
+        updateMemberDataFromTable();
+        localStorage.setItem('hsc-member-v5', JSON.stringify(memberData));
+        alert('保存しました。');
+    }
+
+    function undoMembers() {
+        if (!lastSavedData) { alert('戻せるデータがありません。'); return; }
+        if (confirm('最後に保存した状態に戻しますか？')) {
+            renderMemberRows(lastSavedData);
+            memberData = [...lastSavedData];
+            localStorage.setItem('hsc-member-v5', JSON.stringify(memberData));
+        }
+    }
+
+    function renderMemberRows(data) {
+        const rows = document.querySelectorAll('#member-list-body tr');
+        data.forEach((item, i) => {
+            if (i < 30 && rows[i]) {
+                rows[i].querySelector('.m-name').value = item.name || '';
+                rows[i].querySelector('.m-no-y').value = item.noY || '';
+                rows[i].querySelector('.m-no-b').value = item.noB || '';
+                rows[i].querySelector('.m-no-w').value = item.noW || '';
+                const btn = rows[i].querySelector('.status-btn');
+                if (item.active) { btn.classList.add('active'); btn.innerText = '出場'; }
+                else { btn.classList.remove('active'); btn.innerText = '控え'; }
+            }
+        });
+    }
+
+    function loadMembers() {
+        const saved = localStorage.getItem('hsc-member-v5');
+        if (saved) {
+            const data = JSON.parse(saved);
+            renderMemberRows(data);
+            memberData = data;
+            lastSavedData = [...data];
+        }
+    }
+
+    function clearMemberNoSpecific(type) {
+        const typeNames = { 'y': '黄黒', 'b': '青', 'w': '白黒' };
+        if (confirm(`${typeNames[type]}の背番号のみを一括消去しますか？`)) {
+            const selector = `.m-no-${type}`;
+            document.querySelectorAll(selector).forEach(input => { input.value = ''; });
+            updateMemberDataFromTable();
+        }
+    }
+
+    function clearMemberNamesOnly() {
+        if (confirm('すべての選手名を消去しますか？')) {
+            document.querySelectorAll('.m-name').forEach(input => { input.value = ''; });
+            updateMemberDataFromTable();
+        }
+    }
+
+    function resetMembers() {
+        if (confirm('メンバー表を初期化しますか？')) {
+            localStorage.removeItem('hsc-member-v5');
+            initMemberTable();
+            memberData = [];
+            lastSavedData = null;
+        }
+    }
+
+    function selectPlayerForPosition(pElement) {
+        const activeMembers = memberData.filter(m => m.active);
+        if (activeMembers.length === 0) { alert('「出場」メンバーが登録されていません。'); return; }
+        let options = activeMembers.map((m, index) => {
+            const no = getJerseyNo(m, currentUniform);
+            return `${index + 1}: [No.${no}] ${m.name || '選手'}`;
+        }).join('\n');
+        let choice = prompt(`選手を選んでください:\n\n${options}`);
+        if (!choice) return;
+        let idx = parseInt(choice) - 1;
+        if (activeMembers[idx]) {
+            const selectedNo = getJerseyNo(activeMembers[idx], currentUniform);
+            pElement.querySelector('.jersey').innerText = selectedNo || '';
+            const nameEl = pElement.querySelector('.player-name');
+            nameEl.innerText = activeMembers[idx].name || '選手';
+            pElement.dataset.memberIndex = memberData.indexOf(activeMembers[idx]);
+        }
+    }
+
+    function getJerseyNo(member, style) {
+        if (style === 'yellow-black') return member.noY;
+        if (style === 'blue') return member.noB;
+        if (style === 'white-black') return member.noW;
+        return member.noY;
+    }
+
+    function setUniformStyle(style) {
+        currentUniform = style;
+        document.body.classList.remove('uniform-yellow-black', 'uniform-white-black', 'uniform-blue');
+        document.body.classList.add(`uniform-${style}`);
+        document.querySelectorAll('.player').forEach(p => {
+            const idx = p.dataset.memberIndex;
+            if (idx !== undefined && memberData[idx]) {
+                p.querySelector('.jersey').innerText = getJerseyNo(memberData[idx], style) || '';
+            }
+        });
+    }
+
+    function setFormation(type) {
+        const coords = {
+            '2-1-3-1': [[43,85], [20,68], [66,68], [43,52], [10,32], [43,28], [76,32], [43,8]],
+            '3-3-1': [[43,85], [10,65], [43,65], [76,65], [10,32], [43,32], [76,32], [43,8]],
+            '2-4-1': [[43,85], [25,68], [61,68], [5,35], [30,42], [56,42], [81,35], [43,8]]
+        };
+        coords[type].forEach((pos, i) => {
+            const p = document.getElementById(`p${i+1}`);
+            if (p) { p.style.left = pos[0] + '%'; p.style.top = pos[1] + '%'; }
+        });
+    }
+
+    let activePlayer = null;
+    document.querySelectorAll('.player').forEach(p => {
+        p.addEventListener('touchstart', startDrag, {passive: false});
+        p.addEventListener('mousedown', startDrag);
+        p.addEventListener('dblclick', (e) => {
+            e.stopPropagation(); 
+            if (document.body.classList.contains('screenshot-mode')) return;
+            selectPlayerForPosition(p); 
+        });
+    });
+
+    function startDrag(e) {
+        if (document.body.classList.contains('screenshot-mode')) return; 
+        activePlayer = this;
+        const moveEvent = e.type === 'touchstart' ? 'touchmove' : 'mousemove';
+        const endEvent = e.type === 'touchstart' ? 'touchend' : 'mouseup';
+        const moveFunc = (me) => {
+            if (!activePlayer) return;
+            me.preventDefault();
+            const rect = document.getElementById('pitch').getBoundingClientRect();
+            const clientX = me.clientX || me.touches[0].clientX;
+            const clientY = me.clientY || me.touches[0].clientY;
+            let xPerc = ((clientX - rect.left - (activePlayer.offsetWidth/2)) / rect.width) * 100;
+            let yPerc = ((clientY - rect.top - (activePlayer.offsetHeight/2)) / rect.height) * 100;
+            activePlayer.style.left = xPerc + '%';
+            activePlayer.style.top = yPerc + '%';
+        };
+        const endFunc = () => { activePlayer = null; document.removeEventListener(moveEvent, moveFunc); document.removeEventListener(endEvent, endFunc); };
+        document.addEventListener(moveEvent, moveFunc, {passive: false});
+        document.addEventListener(endEvent, endFunc);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        initMemberTable(); 
+        loadMembers(); 
+        initColorSelector(); 
+        updateMemberDataFromTable(); 
+        updateDisplay();
+    });
+</script>
+</body>
+</html>
